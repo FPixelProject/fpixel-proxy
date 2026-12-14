@@ -6,7 +6,7 @@ COPY fpixel-bridge-plugin/ ./
 
 RUN chmod +x ./gradlew && ./gradlew jar --no-daemon
 
-FROM eclipse-temurin:21-jre-jammy AS runtime
+FROM eclipse-temurin:25-jre AS runtime
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates \
@@ -18,11 +18,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN useradd --system --create-home --home-dir /server --shell /usr/sbin/nologin velocity
 WORKDIR /server
 
-# Download latest Velocity 3.4.0-SNAPSHOT build from PaperMC Fill API
+# Download latest Velocity 4.4.0 (MC 26.3+ compatible) build from PaperMC Fill v3 API
+ARG VELOCITY_VERSION=4.4.0
 RUN set -eux; \
-    VELOCITY_BUILD="$(curl -fsSL https://api.papermc.io/v2/projects/velocity/versions/3.4.0-SNAPSHOT | jq -r '.builds[-1]')"; \
-    VELOCITY_JAR="velocity-3.4.0-SNAPSHOT-${VELOCITY_BUILD}.jar"; \
-    curl -fsSL "https://api.papermc.io/v2/projects/velocity/versions/3.4.0-SNAPSHOT/builds/${VELOCITY_BUILD}/downloads/${VELOCITY_JAR}" -o /server/velocity.jar
+    VELOCITY_URL="$(curl -fsSL "https://fill.papermc.io/v3/projects/velocity/versions/${VELOCITY_VERSION}/builds" | jq -r '.[0].downloads["server:default"].url')"; \
+    test -n "${VELOCITY_URL}" && test "${VELOCITY_URL}" != "null"; \
+    curl -fsSL "${VELOCITY_URL}" -o /server/velocity.jar
 
 # Download Geyser-Velocity and Floodgate-Velocity
 RUN mkdir -p /server/plugins /server/templates /server/data && \
