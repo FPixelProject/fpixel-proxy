@@ -1,0 +1,44 @@
+config-version = "2.7"
+bind = "0.0.0.0:${VELOCITY_PORT}"
+motd = "<#00d4ff>FPixel v3</#00d4ff> <gray>| Identiteitsbrug"
+show-max-players = 250
+online-mode = ${VELOCITY_ONLINE_MODE}
+force-key-authentication = true
+prevent-client-proxy-connections = false
+player-info-forwarding-mode = "modern"
+forwarding-secret-file = "forwarding.secret"
+announce-forge = false
+kick-existing-players = true
+ping-passthrough = "mods"
+enable-player-address-logging = false
+
+[servers]
+quarantine = "${QUARANTINE_HOST}:${QUARANTINE_PORT}"
+v2-paper = "${PAPER_V2_HOST}:${PAPER_V2_PORT}"
+try = [
+  "${QUARANTINE_SERVER}"
+]
+
+[forced-hosts]
+
+[advanced]
+compression-threshold = 256
+compression-level = -1
+login-ratelimit = 3000
+connection-timeout = 5000
+read-timeout = 30000
+haproxy-protocol = false
+tcp-fast-open = true
+bungee-plugin-message-channel = true
+show-ping-requests = false
+failover-on-unexpected-server-disconnect = true
+announce-proxy-commands = true
+log-command-executions = false
+log-player-connections = true
+accepts-transfers = false
+
+[query]
+enabled = false
+port = 25577
+map = "FPixel"
+show-plugins = false

@@ -1,0 +1,29 @@
+# Floodgate-Velocity configuration for FPixel v3 Identity Bridge
+# Shared key with Paper 26.3 v2 backend (plugins/floodgate/key.pem)
+key-file-name: key.pem
+
+# Strip the default "." prefix so Bedrock players integrate cleanly without prefix noise
+username-prefix: ""
+replace-spaces: true
+
+# Enable Geyser Global Linking so Java + Bedrock accounts can resolve cleanly
+player-link:
+  enabled: true
+  require-link: false
+  allowed: true
+  link-code-timeout: 300
+  type: sqlite
+  enable-own-linking: false
+  enable-global-linking: true
+
+default-locale: nl_NL
+
+disconnect:
+  invalid-key: "Verbinding verbroken: ongeldige Floodgate-sleutel."
+  invalid-arguments-length: "Ongeldige Floodgate-data."
+
+debug: false
+metrics:
+  enabled: false
+
+config-version: 2

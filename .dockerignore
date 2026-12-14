@@ -1,0 +1,10 @@
+.git
+.gitignore
+.env
+.env.*
+README.md
+data
+fpixel-bridge-plugin/build
+fpixel-bridge-plugin/.gradle
+fpixel-bridge-plugin/.idea
+*.log

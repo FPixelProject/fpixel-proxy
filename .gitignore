@@ -1,0 +1,14 @@
+# Environment secrets & local data
+.env
+.env.local
+.env.*.local
+data/
+
+# Gradle build artifacts
+fpixel-bridge-plugin/build/
+fpixel-bridge-plugin/.gradle/
+fpixel-bridge-plugin/.idea/
+
+# OS & logs
+.DS_Store
+*.log
