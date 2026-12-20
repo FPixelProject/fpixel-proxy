@@ -1,7 +1,12 @@
 package net.fpixel.bridge.api;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import com.velocitypowered.api.util.GameProfile;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -9,8 +14,12 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.fpixel.bridge.api.ApiModels.ApiError;
 import net.fpixel.bridge.api.ApiModels.ApiResult;
@@ -21,6 +30,12 @@ import net.fpixel.bridge.api.ApiModels.LinkedClientDto;
  * Non-blocking HTTP client communicating with fpixel-platform-core.
  */
 public class PlatformApiClient {
+  public record YggdrasilProfileResult(
+      UUID uuid,
+      String name,
+      List<GameProfile.Property> properties
+  ) {}
+
   private final String baseUrl;
   private final String internalApiKey;
   private final Duration timeout;
@@ -108,6 +123,92 @@ public class PlatformApiClient {
       String externalUsername
   ) throws IOException, InterruptedException {
     return unwrap(claimLegacyClientAsync(fpixelUuid, clientType, legacyUuid, externalUsername));
+  }
+
+  /**
+   * Resolves a player's canonical FPixel UUID and RSA-signed Yggdrasil skin/cape
+   * properties via /api/profiles/minecraft and /sessionserver/session/minecraft/profile/:id.
+   */
+  public Optional<YggdrasilProfileResult> fetchYggdrasilProfileByUsername(String username)
+      throws IOException, InterruptedException {
+    if (username == null || username.isBlank()) {
+      return Optional.empty();
+    }
+
+    String lookupPayload = gson.toJson(List.of(username.trim()));
+    HttpRequest lookupReq = HttpRequest.newBuilder()
+        .uri(URI.create(baseUrl + "/api/profiles/minecraft"))
+        .timeout(timeout)
+        .header("Content-Type", "application/json")
+        .header("Accept", "application/json")
+        .POST(HttpRequest.BodyPublishers.ofString(lookupPayload, StandardCharsets.UTF_8))
+        .build();
+
+    HttpResponse<String> lookupRes =
+        httpClient.send(lookupReq, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+    if (lookupRes.statusCode() < 200 || lookupRes.statusCode() >= 300 || lookupRes.body() == null) {
+      return Optional.empty();
+    }
+
+    JsonArray lookupArr = JsonParser.parseString(lookupRes.body()).getAsJsonArray();
+    if (lookupArr.isEmpty()) {
+      return Optional.empty();
+    }
+    JsonObject first = lookupArr.get(0).getAsJsonObject();
+    String compactId = first.has("id") ? first.get("id").getAsString() : "";
+    if (compactId.isBlank()) {
+      return Optional.empty();
+    }
+
+    HttpRequest profileReq = HttpRequest.newBuilder()
+        .uri(URI.create(baseUrl + "/sessionserver/session/minecraft/profile/" + compactId + "?unsigned=false"))
+        .timeout(timeout)
+        .header("Accept", "application/json")
+        .GET()
+        .build();
+
+    HttpResponse<String> profileRes =
+        httpClient.send(profileReq, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+    if (profileRes.statusCode() != 200 || profileRes.body() == null || profileRes.body().isBlank()) {
+      return Optional.empty();
+    }
+
+    JsonObject profileObj = JsonParser.parseString(profileRes.body()).getAsJsonObject();
+    UUID uuid = parseCompactOrDashedUuid(profileObj.get("id").getAsString());
+    if (uuid == null) {
+      return Optional.empty();
+    }
+    String resolvedName = profileObj.has("name") ? profileObj.get("name").getAsString() : username.trim();
+    List<GameProfile.Property> props = new ArrayList<>();
+    if (profileObj.has("properties") && profileObj.get("properties").isJsonArray()) {
+      for (JsonElement elem : profileObj.getAsJsonArray("properties")) {
+        JsonObject p = elem.getAsJsonObject();
+        String name = p.has("name") && !p.get("name").isJsonNull() ? p.get("name").getAsString() : "";
+        String value = p.has("value") && !p.get("value").isJsonNull() ? p.get("value").getAsString() : "";
+        String sig = p.has("signature") && !p.get("signature").isJsonNull() ? p.get("signature").getAsString() : "";
+        if (!name.isEmpty()) {
+          props.add(new GameProfile.Property(name, value, sig));
+        }
+      }
+    }
+
+    return Optional.of(new YggdrasilProfileResult(uuid, resolvedName, props));
+  }
+
+  public static UUID parseCompactOrDashedUuid(String raw) {
+    if (raw == null) {
+      return null;
+    }
+    String clean = raw.trim().replace("-", "").toLowerCase();
+    if (!clean.matches("^[0-9a-f]{32}$")) {
+      return null;
+    }
+    String dashed = clean.substring(0, 8) + "-"
+        + clean.substring(8, 12) + "-"
+        + clean.substring(12, 16) + "-"
+        + clean.substring(16, 20) + "-"
+        + clean.substring(20, 32);
+    return UUID.fromString(dashed);
   }
 
   private <T> CompletableFuture<ApiResult<T>> postJsonAsync(

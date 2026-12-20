@@ -3,4 +3,6 @@ api_base_url = "${FPIXEL_API_URL}"
 internal_v2_api_key = "${INTERNAL_V2_API_KEY}"
 quarantine_server = "${QUARANTINE_SERVER}"
 target_server = "${TARGET_SERVER}"
+proxy_mode = "${FPIXEL_PROXY_MODE}"
+proxy_control_port = ${PROXY_CONTROL_PORT}
 request_timeout_ms = 5000

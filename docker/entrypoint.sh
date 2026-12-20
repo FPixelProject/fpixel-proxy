@@ -11,6 +11,8 @@ export QUARANTINE_SERVER="${QUARANTINE_SERVER:-quarantine}"
 export TARGET_SERVER="${TARGET_SERVER:-v2-paper}"
 export FPIXEL_API_URL="${FPIXEL_API_URL:-http://fpixel-platform-core:3000}"
 export INTERNAL_V2_API_KEY="${INTERNAL_V2_API_KEY:-}"
+export FPIXEL_PROXY_MODE="${FPIXEL_PROXY_MODE:-v2}"
+export PROXY_CONTROL_PORT="${PROXY_CONTROL_PORT:-25580}"
 export JAVA_MIN_MEM="${JAVA_MIN_MEM:-256M}"
 export JAVA_MAX_MEM="${JAVA_MAX_MEM:-512M}"
 
@@ -21,7 +23,7 @@ envsubst '${VELOCITY_PORT} ${VELOCITY_ONLINE_MODE} ${PAPER_V2_HOST} ${PAPER_V2_P
   < /server/templates/velocity.toml.template \
   > /server/velocity.toml
 
-envsubst '${FPIXEL_API_URL} ${INTERNAL_V2_API_KEY} ${QUARANTINE_SERVER} ${TARGET_SERVER}' \
+envsubst '${FPIXEL_API_URL} ${INTERNAL_V2_API_KEY} ${QUARANTINE_SERVER} ${TARGET_SERVER} ${FPIXEL_PROXY_MODE} ${PROXY_CONTROL_PORT}' \
   < /server/templates/fpixel-bridge.toml.template \
   > /server/plugins/fpixel-bridge/config.toml
 

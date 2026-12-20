@@ -15,6 +15,8 @@ public record BridgeConfig(
     String internalV2ApiKey,
     String quarantineServer,
     String targetServer,
+    String proxyMode,
+    int proxyControlPort,
     int requestTimeoutMs
 ) {
   public static BridgeConfig load(Path dataDirectory) throws IOException {
@@ -42,6 +44,11 @@ public record BridgeConfig(
     String internalKey = envOrMap("INTERNAL_V2_API_KEY", values.get("internal_v2_api_key"), "");
     String quarantine = envOrMap("QUARANTINE_SERVER", values.get("quarantine_server"), "quarantine");
     String target = envOrMap("TARGET_SERVER", values.get("target_server"), "v2-paper");
+    String proxyMode = envOrMap("FPIXEL_PROXY_MODE", values.get("proxy_mode"), "v2");
+    int proxyControlPort = parseInt(
+        envOrMap("PROXY_CONTROL_PORT", values.get("proxy_control_port"), "25580"),
+        25580
+    );
     int timeoutMs = parseInt(
         envOrMap("FPIXEL_REQUEST_TIMEOUT_MS", values.get("request_timeout_ms"), "5000"),
         5000
@@ -52,6 +59,8 @@ public record BridgeConfig(
         internalKey,
         quarantine,
         target,
+        proxyMode,
+        proxyControlPort,
         timeoutMs
     );
   }
