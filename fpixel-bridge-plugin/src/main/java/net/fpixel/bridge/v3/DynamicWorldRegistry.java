@@ -6,6 +6,7 @@ import com.velocitypowered.api.proxy.server.RegisteredServer;
 import com.velocitypowered.api.proxy.server.ServerInfo;
 import java.net.InetSocketAddress;
 import java.util.Collection;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -42,16 +43,38 @@ public class DynamicWorldRegistry {
     Optional<RegisteredServer> existing = server.getServer(serverName);
     if (existing.isPresent()) {
       InetSocketAddress currentAddr = existing.get().getServerInfo().getAddress();
-      if (currentAddr.getHostString().equalsIgnoreCase(targetAddr.getHostString())
-          && currentAddr.getPort() == targetAddr.getPort()) {
+      boolean sameHostAndPort =
+          currentAddr.getHostString().equalsIgnoreCase(targetAddr.getHostString())
+              && currentAddr.getPort() == targetAddr.getPort();
+      boolean sameResolvedIp =
+          !currentAddr.isUnresolved()
+              && !targetAddr.isUnresolved()
+              && Objects.equals(currentAddr.getAddress(), targetAddr.getAddress());
+      if (sameHostAndPort && sameResolvedIp) {
         return existing.get();
       }
       server.unregisterServer(existing.get().getServerInfo());
+      ServerInfo updatedInfo = new ServerInfo(serverName, targetAddr);
+      RegisteredServer updated = server.registerServer(updatedInfo);
+      logger.info(
+          "Updated dynamic world server {} -> {}:{} (ip={})",
+          serverName,
+          host,
+          port,
+          targetAddr.getAddress() != null ? targetAddr.getAddress().getHostAddress() : "unresolved"
+      );
+      return updated;
     }
 
     ServerInfo info = new ServerInfo(serverName, targetAddr);
     RegisteredServer registered = server.registerServer(info);
-    logger.info("Registered dynamic world server {} -> {}:{}", serverName, host, port);
+    logger.info(
+        "Registered dynamic world server {} -> {}:{} (ip={})",
+        serverName,
+        host,
+        port,
+        targetAddr.getAddress() != null ? targetAddr.getAddress().getHostAddress() : "unresolved"
+    );
     return registered;
   }
 
