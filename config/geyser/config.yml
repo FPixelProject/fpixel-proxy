@@ -4,7 +4,7 @@ bedrock:
   port: 19132
   clone-remote-port: false
   motd1: "FPixel v3"
-  motd2: "Identiteitsbrug"
+  motd2: ""
   server-name: "FPixel v3"
   compression-level: 6
   enable-proxy-protocol: false

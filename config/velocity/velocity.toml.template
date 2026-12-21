@@ -1,6 +1,6 @@
 config-version = "2.7"
 bind = "0.0.0.0:${VELOCITY_PORT}"
-motd = "<#00d4ff>FPixel v3</#00d4ff> <gray>| Identiteitsbrug"
+motd = ""
 show-max-players = 250
 online-mode = ${VELOCITY_ONLINE_MODE}
 force-key-authentication = ${VELOCITY_ONLINE_MODE}
