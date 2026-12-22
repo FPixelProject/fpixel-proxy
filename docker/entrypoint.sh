@@ -58,7 +58,13 @@ chmod 600 /server/forwarding.secret
 # Keep Geyser's Floodgate key symlinked if generated after first boot
 ln -sf /server/plugins/floodgate/key.pem /server/plugins/Geyser-Velocity/key.pem
 
+EXTRA_JVM_ARGS=()
+if [ "${VELOCITY_ONLINE_MODE}" = "true" ] && [ -n "${FPIXEL_API_URL}" ] && [ -f /server/authlib-injector.jar ]; then
+  EXTRA_JVM_ARGS+=("-javaagent:/server/authlib-injector.jar=${FPIXEL_API_URL}")
+fi
+
 exec java \
+  "${EXTRA_JVM_ARGS[@]}" \
   -Xms"${JAVA_MIN_MEM}" \
   -Xmx"${JAVA_MAX_MEM}" \
   -XX:+UseG1GC \

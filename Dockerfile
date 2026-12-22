@@ -25,10 +25,12 @@ RUN set -eux; \
     test -n "${VELOCITY_URL}" && test "${VELOCITY_URL}" != "null"; \
     curl -fsSL "${VELOCITY_URL}" -o /server/velocity.jar
 
-# Download Geyser-Velocity and Floodgate-Velocity
+# Download Geyser-Velocity, Floodgate-Velocity, and authlib-injector (Yggdrasil session verification)
+ARG AUTHLIB_INJECTOR_VERSION=1.2.8
 RUN mkdir -p /server/plugins /server/templates /server/data && \
     curl -fsSL "https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/velocity" -o /server/plugins/Geyser-Velocity.jar && \
-    curl -fsSL "https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/velocity" -o /server/plugins/floodgate-velocity.jar
+    curl -fsSL "https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/velocity" -o /server/plugins/floodgate-velocity.jar && \
+    curl -fsSL "https://github.com/yushijinhun/authlib-injector/releases/download/v${AUTHLIB_INJECTOR_VERSION}/authlib-injector-${AUTHLIB_INJECTOR_VERSION}.jar" -o /server/authlib-injector.jar
 
 # Copy compiled fpixel-bridge-plugin
 COPY --from=builder /workspace/build/libs/fpixel-bridge-plugin-0.1.0.jar /server/plugins/fpixel-bridge-plugin.jar
