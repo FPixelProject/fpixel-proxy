@@ -2,6 +2,7 @@ package net.fpixel.bridge.v3;
 
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.player.GameProfileRequestEvent;
+import com.velocitypowered.api.event.player.KickedFromServerEvent;
 import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
@@ -9,6 +10,8 @@ import com.velocitypowered.api.util.GameProfile;
 import java.util.Optional;
 import net.fpixel.bridge.api.PlatformApiClient;
 import net.fpixel.bridge.api.PlatformApiClient.YggdrasilProfileResult;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.slf4j.Logger;
 
 /**
@@ -67,6 +70,25 @@ public class V3ProxyListener {
           player.getUniqueId(),
           target.get().getServerInfo().getName()
       );
+    } else {
+      event.setInitialServer(null);
+      player.disconnect(
+          Component.text(
+              "No active FPixel v3 world selected. Start a world from the FPixel Launcher.",
+              NamedTextColor.RED
+          )
+      );
     }
+  }
+
+  @Subscribe
+  public void onKickedFromServer(KickedFromServerEvent event) {
+    Component reason = event.getServerKickReason().orElse(
+        Component.text(
+            "Unable to connect to your FPixel v3 world. It may still be starting up — please try again.",
+            NamedTextColor.RED
+        )
+    );
+    event.setResult(KickedFromServerEvent.DisconnectPlayer.create(reason));
   }
 }

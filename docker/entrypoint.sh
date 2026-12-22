@@ -23,6 +23,22 @@ envsubst '${VELOCITY_PORT} ${VELOCITY_ONLINE_MODE} ${PAPER_V2_HOST} ${PAPER_V2_P
   < /server/templates/velocity.toml.template \
   > /server/velocity.toml
 
+# In v3 mode, never register or fall back to legacy v2-paper / quarantine servers
+if [ "${FPIXEL_PROXY_MODE}" = "v3" ]; then
+  awk '
+    /^\[servers\]$/ {
+      print "[servers]"
+      print "try = []"
+      skip = 1
+      next
+    }
+    skip && /^\[/ {
+      skip = 0
+    }
+    !skip { print }
+  ' /server/velocity.toml > /server/velocity.toml.tmp && mv /server/velocity.toml.tmp /server/velocity.toml
+fi
+
 envsubst '${FPIXEL_API_URL} ${INTERNAL_V2_API_KEY} ${QUARANTINE_SERVER} ${TARGET_SERVER} ${FPIXEL_PROXY_MODE} ${PROXY_CONTROL_PORT}' \
   < /server/templates/fpixel-bridge.toml.template \
   > /server/plugins/fpixel-bridge/config.toml
